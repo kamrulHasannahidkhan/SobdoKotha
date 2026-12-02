@@ -7,8 +7,10 @@ const LINKS = [
   { href: "/", label: "Today" },
   { href: "/daily", label: "Daily" },
   { href: "/speaking", label: "Speaking" },
+  { href: "/writing", label: "Writing" },
   { href: "/practice", label: "Practice" },
   { href: "/game", label: "Test" },
+  { href: "/my-writing", label: "My Writing" },
   { href: "/words", label: "Words" },
 ];
 
