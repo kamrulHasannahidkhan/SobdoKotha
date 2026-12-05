@@ -18,6 +18,8 @@ type Range = { from: number; to: number };
 type Group = { id: string; label: string; words: Word[] };
 
 const DEFAULT_RANGE: Range = { from: 1, to: 20 };
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const firstLetter = (w: Word) => w.english.trim().charAt(0).toUpperCase();
 
 const promptOf = (w: Word, d: Direction) => (d === "en-bn" ? w.english : w.bangla);
 const answerOf = (w: Word, d: Direction) => (d === "en-bn" ? w.bangla : w.english);
@@ -609,6 +611,7 @@ function Session({ initial, mode, onExit, onAgain }: { initial: Item[]; mode: Mo
 export default function PracticePage() {
   const { ready, words } = useStore();
   const [chosen, setChosen] = useState<string[]>(() => DECKS.map((d) => d.id));
+  const [letters, setLetters] = useState<string[]>([]);
   const [mode, setMode] = useState<Mode>("flash");
   const [dir, setDir] = useState<DirSetting>("en-bn");
   const [source, setSource] = useState<Source>("due");
@@ -627,6 +630,16 @@ export default function PracticePage() {
     words: words.filter((w) => deckOf(w) === d.id),
   }));
   const deckWords = groups.flatMap((g) => g.words);
+
+  // Starting letters: how many words begin with each letter in the lists you ticked.
+  const letterCounts: Record<string, number> = {};
+  deckWords.forEach((w) => {
+    const l = firstLetter(w);
+    letterCounts[l] = (letterCounts[l] ?? 0) + 1;
+  });
+  const activeLetters = ALPHABET.filter((l) => letters.includes(l) && (letterCounts[l] ?? 0) > 0);
+  const letterFilter = activeLetters.length > 0 ? (w: Word) => activeLetters.includes(firstLetter(w)) : undefined;
+
   const now = Date.now();
   const dueCount = ready ? deckWords.filter((w) => isDue(w, now)).length : 0;
   useEffect(() => {
@@ -636,7 +649,9 @@ export default function PracticePage() {
   if (!ready) return <p className="muted">Opening your notebook…</p>;
 
   const tags = Array.from(new Set(deckWords.flatMap((w) => w.tags))).sort();
-  const extraFilter = mode === "cloze" ? hasClozeBlank : mode === "synant" ? hasSynAnt : undefined;
+  const modeFilter = mode === "cloze" ? hasClozeBlank : mode === "synant" ? hasSynAnt : undefined;
+  const extraFilter =
+    modeFilter && letterFilter ? (w: Word) => modeFilter(w) && letterFilter(w) : (modeFilter ?? letterFilter);
   const eligibleWords = eligible(deckWords, tag, extraFilter);
   const rangeOf = (id: string): Range => ranges[id] ?? DEFAULT_RANGE;
   const setRangeOf = (id: string, patch: Partial<Range>) =>
@@ -655,6 +670,10 @@ export default function PracticePage() {
     setChosen((c) => (c.includes(id) ? (c.length > 1 ? c.filter((x) => x !== id) : c) : [...c, id]));
   }
 
+  function toggleLetter(l: string) {
+    setLetters((c) => (c.includes(l) ? c.filter((x) => x !== l) : [...c, l]));
+  }
+
   function start() {
     setItems(buildQueue(groups, ranges, source, tag, count, dir, extraFilter, order));
     setRun((r) => r + 1);
@@ -664,16 +683,17 @@ export default function PracticePage() {
     return <Session key={run} initial={items} mode={mode} onExit={() => setItems(null)} onAgain={start} />;
   }
 
+  const letterNote = activeLetters.length > 0 ? ` · starting with ${activeLetters.join(", ")}` : "";
   const note: ReactNode =
     source === "range"
       ? planned === 0
         ? "That range has no eligible words. Adjust the numbers above."
-        : `${rangeInfo.filter((g) => g.picked > 0).map((g) => `${g.label}: ${g.picked}`).join(" · ")} — ${planned} ${planned === 1 ? "word" : "words"}${order === "serial" ? ", in list order" : ", shuffled together"}.`
+        : `${rangeInfo.filter((g) => g.picked > 0).map((g) => `${g.label}: ${g.picked}`).join(" · ")} — ${planned} ${planned === 1 ? "word" : "words"}${order === "serial" ? ", in list order" : ", shuffled together"}${letterNote}.`
       : available === 0
-        ? source === "due" && !tag
+        ? source === "due" && !tag && activeLetters.length === 0
           ? "Nothing is due right now. Pick “All words” to practice anyway."
           : "No words match these choices."
-        : `${planned} ${planned === 1 ? "word" : "words"} in this session${order === "serial" ? ", in list order" : ""}.`;
+        : `${planned} ${planned === 1 ? "word" : "words"} in this session${order === "serial" ? ", in list order" : ""}${letterNote}.`;
 
   return (
     <>
@@ -693,6 +713,23 @@ export default function PracticePage() {
                 </label>
               );
             })}
+          </div>
+        </fieldset>
+        <fieldset className="seg">
+          <legend>Starting letter (tick any, or leave empty for all)</legend>
+          <div>
+            {ALPHABET.map((l) => {
+              const n = letterCounts[l] ?? 0;
+              return (
+                <label key={l} className={n === 0 ? "off" : ""} title={`${n} ${n === 1 ? "word" : "words"}`}>
+                  <input type="checkbox" checked={letters.includes(l)} disabled={n === 0} onChange={() => toggleLetter(l)} />
+                  <span>{l}</span>
+                </label>
+              );
+            })}
+            {letters.length > 0 && (
+              <button type="button" className="btn small ghost" onClick={() => setLetters([])}>Clear letters</button>
+            )}
           </div>
         </fieldset>
         <Segmented<Mode>
@@ -723,7 +760,7 @@ export default function PracticePage() {
           value={source}
           onChange={(v) => { touchedSource.current = true; setSource(v); }}
           options={[
-            { value: "due", label: `Due (${pool(deckWords, "due", tag).length})` },
+            { value: "due", label: `Due (${pool(deckWords, "due", tag, letterFilter).length})` },
             { value: "all", label: "All" },
             { value: "new", label: "New" },
             { value: "weak", label: "Needs work" },
