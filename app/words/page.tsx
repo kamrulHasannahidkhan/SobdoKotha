@@ -13,6 +13,153 @@ type Filter = "all" | "starred" | "due" | "weak" | "new" | "mastered";
 type Sort = "newest" | "az" | "weakest";
 const PAGE = 50;
 
+const WORDS_CSS = `
+.wd-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.wd-header h1 { margin: 0; }
+
+.wd-decktabs {
+  gap: 6px;
+  margin-bottom: 20px;
+}
+.wd-decktabs .decktab .count {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: rgba(127, 127, 127, 0.12);
+}
+
+.wd-add-panel {
+  padding: 20px 22px;
+  margin-bottom: 16px;
+}
+.wd-add-panel h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
+}
+.wd-add-panel details.bulk {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+.wd-add-panel details.bulk summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.wd-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 20px 0 12px;
+}
+.wd-list-head h2 { margin: 0; font-size: 19px; }
+
+.wd-toolbar {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.6fr) repeat(3, minmax(125px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+  align-items: end;
+}
+.wd-toolbar .field { margin: 0; }
+
+.wd-wordlist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+.wd-wordlist > li {
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+  background: var(--panel, transparent);
+}
+.wd-word-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.wd-word-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+.wd-word-bn {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.wd-word-meta {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+  font-size: 13.5px;
+}
+.wd-word-meta .ex { margin: 0 0 6px; line-height: 1.45; }
+.wd-word-meta .chips { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wd-word-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.wd-data-panel {
+  margin-top: 28px;
+  padding: 20px 22px;
+}
+.wd-data-panel h2 { margin: 0 0 6px; font-size: 18px; }
+.wd-data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.wd-danger-zone {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wd-dialog {
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 22px 24px;
+  max-width: 540px;
+  width: calc(100% - 32px);
+}
+.wd-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+.wd-dialog h2 { margin: 0 0 14px; font-size: 19px; }
+
+@media (max-width: 820px) {
+  .wd-toolbar { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 520px) {
+  .wd-toolbar { grid-template-columns: 1fr; }
+}
+`;
+
 function EditDialog({ word, onClose, onSave }: { word: Word | null; onClose: () => void; onSave: (v: WordInput) => string | null }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -24,6 +171,7 @@ function EditDialog({ word, onClose, onSave }: { word: Word | null; onClose: () 
   return (
     <dialog
       ref={ref}
+      className="wd-dialog"
       onClose={onClose}
       onClick={(e) => {
         if (e.target === ref.current) onClose();
@@ -199,9 +347,15 @@ export default function WordsPage() {
 
   return (
     <>
-      <h1>Words</h1>
+      <style dangerouslySetInnerHTML={{ __html: WORDS_CSS }} />
+      <header className="wd-header">
+        <h1>Words</h1>
+        <p className="lede" style={{ margin: 0 }}>
+          {deckWords.length} {deckWords.length === 1 ? "word" : "words"} in <b>{deckInfo.label}</b>
+        </p>
+      </header>
 
-      <div className="decktabs" role="tablist" aria-label="Word lists">
+      <div className="decktabs wd-decktabs" role="tablist" aria-label="Word lists">
         {DECKS.map((d) => (
           <button
             key={d.id}
@@ -220,28 +374,32 @@ export default function WordsPage() {
       </div>
 
       <div id="deck-panel" role="tabpanel" aria-labelledby={`tab-${deck}`}>
-        <p className="lede">
-          {deckWords.length} {deckWords.length === 1 ? "word" : "words"} in {deckInfo.label}.
-        </p>
-
-        <section className="panel" aria-labelledby="add-h">
+        <section className="panel wd-add-panel" aria-labelledby="add-h">
           <h2 id="add-h">Add a word to {deckInfo.label}</h2>
           <WordForm submitLabel="Add word" onSubmit={onAdd} />
           <details className="bulk">
             <summary>Paste many words at once</summary>
-            <p className="muted">One pair per line: <code>brave - সাহসী</code>. You can also separate with a tab or "=".</p>
+            <p className="muted" style={{ fontSize: 13.5, margin: "8px 0" }}>
+              One pair per line: <code>brave - সাহসী</code>. You can also separate with a tab or <code>=</code>.
+            </p>
             <textarea value={bulk} onChange={(e) => setBulk(e.target.value)} rows={5} aria-label="Words to add, one per line" />
-            <div className="actions">
-              <button type="button" className="btn" onClick={onBulk}>Add all</button>
+            <div className="actions" style={{ marginTop: 10 }}>
+              <button type="button" className="btn small primary" onClick={onBulk}>Add all</button>
             </div>
           </details>
         </section>
 
-        <p className="notice" role="status" aria-live="polite">{notice}</p>
+        {notice && <p className="notice" role="status" aria-live="polite">{notice}</p>}
 
         <section aria-labelledby="list-h">
-          <h2 id="list-h">Your list</h2>
-          <div className="toolbar">
+          <div className="wd-list-head">
+            <h2 id="list-h">Your list</h2>
+            <span className="muted" style={{ fontSize: 13.5 }}>
+              Showing {Math.min(shown.length, limit)} of {shown.length}
+            </span>
+          </div>
+
+          <div className="toolbar wd-toolbar">
             <div className="field grow">
               <label htmlFor="q">Search</label>
               <input id="q" type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }} placeholder="English or Bangla" />
@@ -275,64 +433,73 @@ export default function WordsPage() {
           </div>
 
           {deckWords.length === 0 ? (
-            <div className="empty">
+            <div className="empty panel">
               {builtinCount > 0 ? (
                 <>
-                  <p>This list is empty.</p>
+                  <p style={{ marginTop: 0 }}>This list is empty.</p>
                   <div className="actions">
                     <button className="btn primary" onClick={() => setNotice(`Restored ${restoreDeck(deck)} words.`)}>Restore {deckInfo.label} list</button>
                   </div>
                 </>
               ) : deck === "words-1000" ? (
-                <p>No words here yet. Add words above, or use “Paste many words at once”.</p>
+                <p style={{ margin: 0 }}>No words here yet. Add words above, or use “Paste many words at once”.</p>
               ) : (
-                <p>No words yet. Words you add yourself are kept here.</p>
+                <p style={{ margin: 0 }}>No words yet. Words you add yourself are kept here.</p>
               )}
             </div>
           ) : shown.length === 0 ? (
             <p className="empty">No words match these filters.</p>
           ) : (
-            <ul className="wordlist">
+            <ul className="wordlist wd-wordlist">
               {shown.slice(0, limit).map((w) => (
                 <li key={w.id}>
-                  <div className="w-main">
-                    <span className="w-en">{w.english}</span>
-                    {w.pos && <span className="pos">{w.pos}</span>}
-                    <SpeakButton text={w.english} label="Hear" />
+                  <div className="wd-word-top">
+                    <div>
+                      <div className="w-main wd-word-main">
+                        <span className="w-en">{w.english}</span>
+                        {w.pos && <span className="pos">{w.pos}</span>}
+                        <SpeakButton text={w.english} label="Hear" />
+                      </div>
+                      <div className="w-bn wd-word-bn" lang="bn">{w.bangla}</div>
+                    </div>
+                    <div className="w-actions wd-word-actions" style={{ marginTop: 0 }}>
+                      <button className="btn small ghost" onClick={() => toggleStar(w.id)} aria-pressed={w.starred} aria-label={w.starred ? `Unstar ${w.english}` : `Star ${w.english}`}>
+                        {w.starred ? "★ Starred" : "☆ Star"}
+                      </button>
+                      <button className="btn small" onClick={() => setEditing(w)} aria-label={`Edit ${w.english}`}>Edit</button>
+                      <button
+                        className="btn small danger"
+                        onClick={() => { if (confirm(`Delete "${w.english}"?`)) { deleteWord(w.id); setNotice(`Deleted "${w.english}".`); } }}
+                        aria-label={`Delete ${w.english}`}
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </div>
-                  <div className="w-bn" lang="bn">{w.bangla}</div>
-                  <div className="w-meta">
-                    {w.example && <p className="muted ex">{w.example}</p>}
-                    <p className="chips">
-                      <span className="pips" role="img" aria-label={`Level ${w.box} of ${MAX_BOX}`}>
-                        {Array.from({ length: MAX_BOX }, (_, i) => <i key={i} className={i < w.box ? "on" : ""} />)}
-                      </span>
-                                          {w.tags.map((t) => <span key={t} className="chip">{t}</span>)}
-                    </p>
-                    {(w.synonyms.length > 0 || w.antonyms.length > 0) && (
-                      <p className="muted" style={{ marginTop: 4 }}>
-                        {w.synonyms.length > 0 && <>Syn: {w.synonyms.join(", ")} </>}
-                        {w.antonyms.length > 0 && <>Ant: {w.antonyms.join(", ")}</>}
+
+                  {(w.example || w.tags.length > 0 || w.synonyms.length > 0 || w.antonyms.length > 0 || w.note || w.box > 0) && (
+                    <div className="w-meta wd-word-meta">
+                      {w.example && <p className="muted ex">{w.example}</p>}
+                      <p className="chips">
+                        <span className="pips" role="img" aria-label={`Level ${w.box} of ${MAX_BOX}`}>
+                          {Array.from({ length: MAX_BOX }, (_, i) => <i key={i} className={i < w.box ? "on" : ""} />)}
+                        </span>
+                        {w.tags.map((t) => <span key={t} className="chip">{t}</span>)}
                       </p>
-                    )}
-                  </div>
-                  <div className="w-actions">
-                    <button className="btn small ghost" onClick={() => toggleStar(w.id)} aria-pressed={w.starred} aria-label={w.starred ? `Unstar ${w.english}` : `Star ${w.english}`}>
-                      {w.starred ? "★ Starred" : "☆ Star"}
-                    </button>
-                    <button className="btn small" onClick={() => setEditing(w)} aria-label={`Edit ${w.english}`}>Edit</button>
-                    <button
-                      className="btn small danger"
-                      onClick={() => { if (confirm(`Delete "${w.english}"?`)) { deleteWord(w.id); setNotice(`Deleted "${w.english}".`); } }}
-                      aria-label={`Delete ${w.english}`}
-                    >
-                      Delete
-                    </button>
-                  </div>
+                      {(w.synonyms.length > 0 || w.antonyms.length > 0) && (
+                        <p className="muted" style={{ margin: "6px 0 0" }}>
+                          {w.synonyms.length > 0 && <>Syn: {w.synonyms.join(", ")} </>}
+                          {w.antonyms.length > 0 && <>Ant: {w.antonyms.join(", ")}</>}
+                        </p>
+                      )}
+                      {w.note && <p className="note" style={{ margin: "6px 0 0" }}>📝 {w.note}</p>}
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
           )}
+
           {shown.length > limit && (
             <div className="actions">
               <button className="btn" onClick={() => setLimit((l) => l + PAGE)}>Show more ({shown.length - limit} left)</button>
@@ -340,21 +507,23 @@ export default function WordsPage() {
           )}
         </section>
 
-        <section className="block" aria-labelledby="data-h">
+        <section className="panel wd-data-panel" aria-labelledby="data-h">
           <h2 id="data-h">Backup and import</h2>
-          <p className="muted">Your words are saved in this browser only. Export a backup now and then.</p>
-          <div className="actions">
-            <button className="btn" onClick={() => download(`shobdo-khata-${stamp}.json`, JSON.stringify({ words }, null, 2), "application/json")}>Export backup (all lists, JSON)</button>
-            <button className="btn" onClick={() => download(`shobdo-khata-${deck}-${stamp}.csv`, toCSV(deckWords), "text/csv;charset=utf-8")}>Export CSV ({deckInfo.label})</button>
-            <button className="btn" onClick={() => fileRef.current?.click()}>Import file into {deckInfo.label}</button>
+          <p className="muted" style={{ margin: 0, fontSize: 13.5 }}>
+            Your words are saved in this browser only. Export a backup now and then.
+          </p>
+          <div className="wd-data-actions">
+            <button className="btn small" onClick={() => download(`shobdo-khata-${stamp}.json`, JSON.stringify({ words }, null, 2), "application/json")}>Export backup (all lists, JSON)</button>
+            <button className="btn small" onClick={() => download(`shobdo-khata-${deck}-${stamp}.csv`, toCSV(deckWords), "text/csv;charset=utf-8")}>Export CSV ({deckInfo.label})</button>
+            <button className="btn small" onClick={() => fileRef.current?.click()}>Import file into {deckInfo.label}</button>
             <input ref={fileRef} type="file" accept=".csv,.json,text/csv,application/json" hidden onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
             {builtinCount > 0 && (
-              <button className="btn" onClick={() => setNotice(`Restored ${restoreDeck(deck)} missing words.`)}>Restore {deckInfo.label} list</button>
+              <button className="btn small" onClick={() => setNotice(`Restored ${restoreDeck(deck)} missing words.`)}>Restore {deckInfo.label} list</button>
             )}
           </div>
-          <div className="actions">
-            <button className="btn danger" onClick={() => { if (confirm("Reset levels, scores and streak for every word in every list? Your words stay.")) { resetProgress(); setNotice("Progress reset."); } }}>Reset progress (all lists)</button>
-            <button className="btn danger" onClick={() => { if (confirm(`Delete ALL words in ${deckInfo.label}? Export a backup first if you might need them.`)) { clearDeck(deck); setNotice(`All words in ${deckInfo.label} deleted.`); } }}>Delete all words in {deckInfo.label}</button>
+          <div className="wd-danger-zone">
+            <button className="btn small danger" onClick={() => { if (confirm("Reset levels, scores and streak for every word in every list? Your words stay.")) { resetProgress(); setNotice("Progress reset."); } }}>Reset progress (all lists)</button>
+            <button className="btn small danger" onClick={() => { if (confirm(`Delete ALL words in ${deckInfo.label}? Export a backup first if you might need them.`)) { clearDeck(deck); setNotice(`All words in ${deckInfo.label} deleted.`); } }}>Delete all words in {deckInfo.label}</button>
           </div>
         </section>
       </div>
