@@ -80,7 +80,11 @@ function Highlighted({ text, matches }: { text: string; matches: LTMatch[] }) {
       pos = m.offset + m.length;
     });
   parts.push(text.slice(pos));
-  return <p className="passage-text" style={{ whiteSpace: "pre-wrap", margin: "12px 0" }}>{parts}</p>;
+  return (
+    <div className="mw-preview-box">
+      <p className="passage-text" style={{ whiteSpace: "pre-wrap", margin: 0 }}>{parts}</p>
+    </div>
+  );
 }
 
 /* ================= sidebar: writing tools ================= */
@@ -108,10 +112,10 @@ const CATEGORY_LABEL: Record<ConnectorCategory, string> = {
   concluding: "Concluding",
 };
 
-const smallMuted = { fontSize: 13, margin: "4px 0 0" } as const;
+const smallMuted = { fontSize: 13, margin: "6px 0 0", lineHeight: 1.45 } as const;
 
 function Hint({ children }: { children: ReactNode }) {
-  return <p className="muted" style={{ fontSize: 13, margin: "0 0 10px" }}>{children}</p>;
+  return <p className="muted" style={{ fontSize: 13, margin: "0 0 12px", lineHeight: 1.45 }}>{children}</p>;
 }
 
 function ConnectorsTool({ onInsert }: { onInsert: InsertFn }) {
@@ -131,26 +135,28 @@ function ConnectorsTool({ onInsert }: { onInsert: InsertFn }) {
   return (
     <div>
       <Hint>Tap a word to put it into your writing at the cursor.</Hint>
-      <div className="field" style={{ marginBottom: 8 }}>
-        <label htmlFor="sb-conn-q">Search</label>
-        <input id="sb-conn-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. however" />
-      </div>
-      <div className="field" style={{ marginBottom: 8 }}>
-        <label htmlFor="sb-conn-cat">Type</label>
-        <select id="sb-conn-cat" value={cat} onChange={(e) => setCat(e.target.value as ConnectorCategory | "all")}>
-          <option value="all">All types</option>
-          {categories.map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
-        </select>
+      <div className="mw-tool-filters">
+        <div className="field" style={{ marginBottom: 0 }}>
+          <label htmlFor="sb-conn-q" className="mw-sr-label">Search</label>
+          <input id="sb-conn-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search connectors…" />
+        </div>
+        <div className="field" style={{ marginBottom: 0 }}>
+          <label htmlFor="sb-conn-cat" className="mw-sr-label">Type</label>
+          <select id="sb-conn-cat" value={cat} onChange={(e) => setCat(e.target.value as ConnectorCategory | "all")}>
+            <option value="all">All categories</option>
+            {categories.map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
+          </select>
+        </div>
       </div>
       {shown.length === 0 && <p className="empty">No connectors match.</p>}
       {categories.map((c) => {
         const group = shown.filter((x) => x.category === c);
         if (group.length === 0) return null;
         return (
-          <div key={c}>
-            <p className="muted" style={{ fontSize: 13, fontWeight: 600, margin: "12px 0 6px" }}>{CATEGORY_LABEL[c]}</p>
+          <div key={c} style={{ marginTop: 14 }}>
+            <p className="mw-cat-heading">{CATEGORY_LABEL[c]}</p>
             {group.map((x) => (
-              <div key={x.id} style={{ borderTop: "1px solid var(--rule)", padding: "8px 0" }}>
+              <div key={x.id} className="mw-tool-item">
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   <button type="button" className="btn small" onClick={() => onInsert(x.word)}>{x.word}</button>
                   {x.alternatives.map((a) => (
@@ -177,14 +183,14 @@ function UpgradesTool({ onInsert }: { onInsert: InsertFn }) {
   return (
     <div>
       <Hint>Plain word, then stronger options. Check the meaning still fits before you use one.</Hint>
-      <div className="field" style={{ marginBottom: 8 }}>
-        <label htmlFor="sb-alt-q">Search</label>
-        <input id="sb-alt-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. big" />
+      <div className="field" style={{ marginBottom: 10 }}>
+        <label htmlFor="sb-alt-q" className="mw-sr-label">Search</label>
+        <input id="sb-alt-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search plain words (e.g. big)…" />
       </div>
       {shown.length === 0 && <p className="empty">No words match.</p>}
       {shown.map((w) => (
-        <div key={w.id} style={{ borderTop: "1px solid var(--rule)", padding: "8px 0" }}>
-          <p style={{ margin: "0 0 6px", fontWeight: 600 }}>{w.common}</p>
+        <div key={w.id} className="mw-tool-item">
+          <p style={{ margin: "0 0 8px", fontWeight: 600, fontSize: 14.5 }}>{w.common}</p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
             {w.alternatives.map((a) => (
               <button key={a} type="button" className="btn small" onClick={() => onInsert(a)}>{a}</button>
@@ -206,15 +212,15 @@ function CollocationsTool({ onInsert }: { onInsert: InsertFn }) {
   return (
     <div>
       <Hint>Words that naturally go together. Tap a phrase to insert it.</Hint>
-      <div className="field" style={{ marginBottom: 8 }}>
-        <label htmlFor="sb-col-q">Search</label>
-        <input id="sb-col-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. impact" />
+      <div className="field" style={{ marginBottom: 10 }}>
+        <label htmlFor="sb-col-q" className="mw-sr-label">Search</label>
+        <input id="sb-col-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search phrases (e.g. impact)…" />
       </div>
       {shown.length === 0 && <p className="empty">No phrases match.</p>}
       {shown.map((c) => (
-        <div key={c.id} style={{ borderTop: "1px solid var(--rule)", padding: "8px 0" }}>
+        <div key={c.id} className="mw-tool-item">
           <button type="button" className="btn small" onClick={() => onInsert(c.phrase)}>{c.phrase}</button>
-          <p className="muted" style={smallMuted}>{c.meaning}</p>
+          <p style={{ fontSize: 13.5, margin: "6px 0 0", fontWeight: 500 }}>{c.meaning}</p>
           <p className="muted" style={smallMuted}>{c.example}</p>
         </div>
       ))}
@@ -273,18 +279,18 @@ function QuizTool() {
   return (
     <div>
       <Hint>Fill each gap with an item from the word bank.</Hint>
-      <div className="leveltabs" style={{ flexWrap: "wrap", margin: "0 0 10px" }}>
-        <button type="button" className="leveltab" style={{ padding: "4px 12px", fontSize: 13.5 }} aria-selected={kind === "collocations"} onClick={() => setKind("collocations")}>Collocations</button>
-        <button type="button" className="leveltab" style={{ padding: "4px 12px", fontSize: 13.5 }} aria-selected={kind === "connectors"} onClick={() => setKind("connectors")}>Connectors</button>
+      <div className="leveltabs" style={{ flexWrap: "wrap", margin: "0 0 12px" }}>
+        <button type="button" className="leveltab" style={{ padding: "5px 12px", fontSize: 13 }} aria-selected={kind === "collocations"} onClick={() => setKind("collocations")}>Collocations</button>
+        <button type="button" className="leveltab" style={{ padding: "5px 12px", fontSize: 13 }} aria-selected={kind === "connectors"} onClick={() => setKind("connectors")}>Connectors</button>
       </div>
-      <p className="chips" style={{ marginTop: 0 }}>
+      <div className="mw-word-bank">
         {bank.map((b) => <span className="chip" key={b}>{b}</span>)}
-      </p>
+      </div>
       {items.map((it, n) => {
         const ok = isRight(it);
         return (
-          <div key={it.id} style={{ borderTop: "1px solid var(--rule)", padding: "8px 0" }}>
-            <p style={{ margin: "0 0 6px", fontSize: 15 }}>{n + 1}. {it.before}<b>_____</b>{it.after}</p>
+          <div key={it.id} className="mw-tool-item">
+            <p style={{ margin: "0 0 8px", fontSize: 14.5, lineHeight: 1.5 }}>{n + 1}. {it.before}<b>_____</b>{it.after}</p>
             <input
               aria-label={`Answer for sentence ${n + 1}`}
               value={answers[it.id] ?? ""}
@@ -292,20 +298,24 @@ function QuizTool() {
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}
-              placeholder="Your answer"
+              placeholder="Type your answer…"
               onChange={(e) => setAnswers((a) => ({ ...a, [it.id]: e.target.value }))}
               style={{ borderColor: checked ? (ok ? "var(--good)" : "var(--bad)") : undefined }}
             />
             {checked && (
-              <p className={`verdict ${ok ? "good" : "bad"}`} role="status" style={{ margin: "6px 0 0", fontSize: 14 }}>
+              <p className={`verdict ${ok ? "good" : "bad"}`} role="status" style={{ margin: "6px 0 0", fontSize: 13.5 }}>
                 {ok ? "Correct." : <>Answer: <b>{it.answer}</b></>}
               </p>
             )}
           </div>
         );
       })}
-      {checked && items.length > 0 && <p style={{ margin: "10px 0 0", fontWeight: 600 }}>{right} of {items.length} correct ({pct}%)</p>}
-      <div className="actions" style={{ margin: "10px 0 0" }}>
+      {checked && items.length > 0 && (
+        <div className="mw-quiz-score">
+          Score: <b>{right} / {items.length}</b> ({pct}%)
+        </div>
+      )}
+      <div className="actions" style={{ margin: "12px 0 0" }}>
         {!checked ? (
           <button type="button" className="btn small primary" onClick={() => setChecked(true)} disabled={items.length === 0}>Check answers</button>
         ) : (
@@ -351,8 +361,8 @@ function RewriteTool() {
     <div>
       <Hint>Rewrite each plain sentence at a higher level, then compare with a model. Yours can differ.</Hint>
       {SENTENCE_UPGRADES.map((s, i) => (
-        <div key={s.id} style={{ borderTop: "1px solid var(--rule)", padding: "8px 0" }}>
-          <p style={{ margin: "0 0 6px", fontSize: 15 }}><b>{i + 1}.</b> {s.basic}</p>
+        <div key={s.id} className="mw-tool-item">
+          <p style={{ margin: "0 0 8px", fontSize: 14.5, lineHeight: 1.5 }}><b>{i + 1}.</b> {s.basic}</p>
           <textarea
             rows={2}
             placeholder="Your upgraded version…"
@@ -363,13 +373,17 @@ function RewriteTool() {
           />
           <button
             type="button"
-            className="btn small"
+            className="btn small ghost"
             style={{ marginTop: 6 }}
             onClick={() => setRevealed((r) => ({ ...r, [s.id]: !r[s.id] }))}
           >
             {revealed[s.id] ? "Hide model" : "Show model"}
           </button>
-          {revealed[s.id] && <p className="muted" style={smallMuted}><b>Model:</b> {s.upgraded}</p>}
+          {revealed[s.id] && (
+            <div className="mw-model-box">
+              <b>Model:</b> {s.upgraded}
+            </div>
+          )}
         </div>
       ))}
     </div>
@@ -379,16 +393,18 @@ function RewriteTool() {
 function Sidebar({ onInsert }: { onInsert: InsertFn }) {
   const [tab, setTab] = useState<SideTab>("connectors");
   return (
-    <aside className="panel" aria-label="Writing tools" style={{ padding: 14, marginTop: 0 }}>
-      <h2 style={{ fontSize: 20, marginBottom: 8 }}>Writing tools</h2>
-      <div className="leveltabs" role="tablist" aria-label="Writing tools" style={{ flexWrap: "wrap", margin: "0 0 12px" }}>
+    <aside className="panel mw-sidebar-panel" aria-label="Writing tools">
+      <div className="mw-sidebar-header">
+        <h2 style={{ fontSize: 18, margin: 0 }}>Writing tools</h2>
+      </div>
+      <div className="leveltabs mw-side-tabs" role="tablist" aria-label="Writing tools">
         {SIDE_TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             role="tab"
             className="leveltab"
-            style={{ padding: "4px 10px", fontSize: 13.5 }}
+            style={{ padding: "5px 10px", fontSize: 13 }}
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
           >
@@ -396,11 +412,13 @@ function Sidebar({ onInsert }: { onInsert: InsertFn }) {
           </button>
         ))}
       </div>
-      {tab === "connectors" && <ConnectorsTool onInsert={onInsert} />}
-      {tab === "upgrades" && <UpgradesTool onInsert={onInsert} />}
-      {tab === "collocations" && <CollocationsTool onInsert={onInsert} />}
-      {tab === "quiz" && <QuizTool />}
-      {tab === "rewrite" && <RewriteTool />}
+      <div className="mw-sidebar-body">
+        {tab === "connectors" && <ConnectorsTool onInsert={onInsert} />}
+        {tab === "upgrades" && <UpgradesTool onInsert={onInsert} />}
+        {tab === "collocations" && <CollocationsTool onInsert={onInsert} />}
+        {tab === "quiz" && <QuizTool />}
+        {tab === "rewrite" && <RewriteTool />}
+      </div>
     </aside>
   );
 }
@@ -408,13 +426,224 @@ function Sidebar({ onInsert }: { onInsert: InsertFn }) {
 /* ================= page ================= */
 
 const LAYOUT_CSS = `
-.mw-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: "editor side" "saved side"; gap: 0 24px; align-items: start; }
+.mw-header { margin-bottom: 20px; }
+.mw-header h1 { margin-bottom: 6px; }
+.mw-header .lede { margin: 0; max-width: 65ch; }
+
+.mw-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-areas: "editor side" "saved side";
+  gap: 24px 28px;
+  align-items: start;
+}
 .mw-editor { grid-area: editor; min-width: 0; }
 .mw-saved { grid-area: saved; min-width: 0; }
-.mw-side { grid-area: side; min-width: 0; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
-@media (max-width: 900px) {
-  .mw-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "editor" "side" "saved"; }
-  .mw-side { position: static; max-height: none; overflow: visible; }
+.mw-side {
+  grid-area: side;
+  min-width: 0;
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Document-style editor card */
+.mw-editor-card { padding: 20px 22px; }
+.mw-editor-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.mw-badge {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+.mw-title-input {
+  width: 100%;
+  font-size: 1.25rem !important;
+  font-weight: 600 !important;
+  padding: 6px 0 10px !important;
+  border: none !important;
+  border-bottom: 1px solid var(--rule) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.mw-title-input:focus {
+  outline: none;
+  border-bottom-color: currentColor !important;
+}
+.mw-textarea {
+  line-height: 1.65 !important;
+  font-size: 15.5px !important;
+  padding: 12px 14px !important;
+  border-radius: 8px;
+}
+.mw-editor-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.mw-word-meta { font-size: 13.5px; margin: 0; }
+
+/* Checker panel */
+.mw-checker-card { padding: 18px 22px; margin-top: 20px; }
+.mw-checker-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.mw-checker-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.mw-checker-controls select { width: auto; padding: 6px 10px; font-size: 13.5px; }
+.mw-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.mw-preview-box {
+  margin: 14px 0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  background: rgba(127, 127, 127, 0.04);
+  line-height: 1.65;
+}
+.mw-issue-item {
+  border-left: 3px solid var(--rule);
+  padding-left: 12px !important;
+}
+
+/* Sidebar */
+.mw-sidebar-panel {
+  padding: 0 !important;
+  margin-top: 0 !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 32px);
+}
+.mw-sidebar-header {
+  padding: 14px 16px 10px;
+}
+.mw-side-tabs {
+  padding: 0 16px 10px;
+  margin: 0 !important;
+  border-bottom: 1px solid var(--rule);
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.mw-sidebar-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  flex: 1;
+}
+.mw-tool-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.mw-sr-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+.mw-cat-heading {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.65;
+  margin: 0 0 6px;
+}
+.mw-tool-item {
+  border-top: 1px solid var(--rule);
+  padding: 10px 0;
+}
+.mw-word-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border: 1px dashed var(--rule);
+  background: rgba(127, 127, 127, 0.03);
+}
+.mw-quiz-score {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(127, 127, 127, 0.06);
+  font-size: 14px;
+}
+.mw-model-box {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(127, 127, 127, 0.05);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+/* Saved entries */
+.mw-saved-card { padding: 16px 18px !important; }
+.mw-saved-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.mw-saved-head h3 { margin: 0; font-size: 17px; }
+.mw-saved-excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 8px 0 12px !important;
+  opacity: 0.9;
+}
+
+@media (max-width: 960px) {
+  .mw-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "editor" "side" "saved";
+  }
+  .mw-side, .mw-sidebar-panel {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .mw-sidebar-body { overflow-y: visible; }
 }
 `;
 
@@ -640,17 +869,30 @@ export default function MyWritingPage() {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: LAYOUT_CSS }} />
-      <h1>My Writing</h1>
-      <p className="lede">Type your practice here, check it, and save it. The tools on the side help you while you write.</p>
+      <header className="mw-header">
+        <h1>My Writing</h1>
+        <p className="lede">Type your practice here, check it, and save it. The tools on the side help you while you write.</p>
+      </header>
 
       <div className="mw-layout">
         <div className="mw-editor">
-          <section className="panel" aria-labelledby="mw-form-h">
-            <h2 id="mw-form-h">{editingId ? "Edit writing" : "New writing"}</h2>
+          <section className="panel mw-editor-card" aria-labelledby="mw-form-h">
+            <div className="mw-editor-top">
+              <h2 id="mw-form-h" className="mw-badge" style={{ margin: 0 }}>
+                {editingId ? "Editing entry" : "New entry"}
+              </h2>
+              {notice && (
+                <span className="notice" role="status" aria-live="polite" style={{ margin: 0, fontSize: 13.5 }}>
+                  {notice}
+                </span>
+              )}
+            </div>
+
             <div className="field" style={{ marginBottom: 14 }}>
-              <label htmlFor="mw-title">Title (required)</label>
+              <label htmlFor="mw-title" className="mw-sr-label">Title (required)</label>
               <input
                 id="mw-title"
+                className="mw-title-input"
                 value={title}
                 maxLength={120}
                 aria-required="true"
@@ -659,15 +901,17 @@ export default function MyWritingPage() {
                   setTitle(e.target.value);
                   if (error) setError("");
                 }}
-                placeholder="e.g. Technology and education"
+                placeholder="Untitled piece (e.g. Technology and education)…"
               />
             </div>
-            <div className="field">
-              <label htmlFor="mw-text">Your writing</label>
+
+            <div className="field" style={{ marginBottom: 0 }}>
+              <label htmlFor="mw-text" className="mw-sr-label">Your writing</label>
               <textarea
                 id="mw-text"
+                className="mw-textarea"
                 ref={textRef}
-                rows={12}
+                rows={13}
                 lang={lang}
                 spellCheck={true}
                 value={text}
@@ -676,71 +920,85 @@ export default function MyWritingPage() {
                   const t = e.currentTarget;
                   caretRef.current = { start: t.selectionStart, end: t.selectionEnd };
                 }}
-                placeholder="Start typing…"
+                placeholder="Start writing here…"
                 style={{ resize: "vertical" }}
               />
             </div>
-            <p className="muted" style={{ margin: "6px 0 0" }}>
-              {wordCount(text)} {wordCount(text) === 1 ? "word" : "words"}
-              {!editingId && " · your draft is kept automatically"}
-            </p>
-            {error && <p className="form-error" role="alert" style={{ marginTop: 8 }}>{error}</p>}
-            <div className="actions">
-              <button type="button" className="btn primary" onClick={save}>{editingId ? "Save changes" : "Save"}</button>
-              {editingId && <button type="button" className="btn" onClick={reset}>Cancel</button>}
+
+            {error && <p className="form-error" role="alert" style={{ marginTop: 10 }}>{error}</p>}
+
+            <div className="mw-editor-footer">
+              <p className="muted mw-word-meta">
+                <b>{wordCount(text)}</b> {wordCount(text) === 1 ? "word" : "words"}
+                {!editingId && " · Draft saved automatically"}
+              </p>
+              <div className="actions" style={{ margin: 0 }}>
+                {editingId && <button type="button" className="btn" onClick={reset}>Cancel</button>}
+                <button type="button" className="btn primary" onClick={save}>{editingId ? "Save changes" : "Save piece"}</button>
+              </div>
             </div>
           </section>
 
-          <section className="panel" aria-labelledby="mw-check-h" style={{ marginTop: 16 }}>
-            <h2 id="mw-check-h">Spelling &amp; grammar</h2>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "flex-end", marginBottom: 10 }}>
-              <div className="field" style={{ maxWidth: 200 }}>
-                <label htmlFor="mw-lang">Language</label>
+          <section className="panel mw-checker-card" aria-labelledby="mw-check-h">
+            <div className="mw-checker-bar">
+              <h2 id="mw-check-h" style={{ margin: 0, fontSize: 18 }}>Spelling &amp; grammar</h2>
+              <div className="mw-checker-controls">
+                <label htmlFor="mw-lang" className="mw-sr-label">Language</label>
                 <select id="mw-lang" value={lang} onChange={(e) => setLang(e.target.value)}>
                   {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
                 </select>
+                <label className="inline" style={{ fontSize: 13.5, margin: 0 }}>
+                  <input
+                    type="checkbox"
+                    checked={autoCheck}
+                    onChange={(e) => setAutoCheck(e.target.checked)}
+                    style={{ width: "auto", marginRight: 6 }}
+                  />
+                  Auto-check
+                </label>
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={() => void runCheck(text, lang)}
+                  disabled={!text.trim() || check.status === "checking"}
+                >
+                  Check now
+                </button>
               </div>
-              <label className="inline" style={{ paddingBottom: 10 }}>
-                <input
-                  type="checkbox"
-                  checked={autoCheck}
-                  onChange={(e) => setAutoCheck(e.target.checked)}
-                  style={{ width: "auto", marginRight: 8 }}
-                />
-                Auto-check
-              </label>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => void runCheck(text, lang)}
-                disabled={!text.trim() || check.status === "checking"}
-              >
-                Check now
-              </button>
             </div>
-            <p role="status" aria-live="polite" style={{ margin: "0 0 4px", fontWeight: 600 }}>{status}</p>
-            <p className="muted" style={{ fontSize: 14, margin: 0 }}>
-              Checking sends your text to LanguageTool (languagetool.org). Turn off Auto-check and don't press Check now to keep it on your device.
+
+            <div className="mw-status-row">
+              <p role="status" aria-live="polite" style={{ margin: 0, fontWeight: 600, fontSize: 14.5 }}>{status}</p>
+              {check.status === "done" && visible.length > 0 && (
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {(Object.keys(counts) as Kind[])
+                    .filter((k) => counts[k] > 0)
+                    .map((k) => (
+                      <span key={k} className="chip" style={{ borderColor: KIND_COLOR[k], color: KIND_COLOR[k], margin: 0 }}>
+                        {counts[k]} {k}
+                      </span>
+                    ))}
+                </div>
+              )}
+            </div>
+
+            <p className="muted" style={{ fontSize: 13, margin: 0 }}>
+              Checks via LanguageTool (languagetool.org). Turn off Auto-check to keep text on your device.
             </p>
 
             {check.status === "done" && visible.length > 0 && (
               <>
-                <p className="chips">
-                  {(Object.keys(counts) as Kind[])
-                    .filter((k) => counts[k] > 0)
-                    .map((k) => (
-                      <span key={k} className="chip" style={{ borderColor: KIND_COLOR[k], color: KIND_COLOR[k] }}>
-                        {counts[k]} {k}
-                      </span>
-                    ))}
-                </p>
                 <Highlighted text={check.text} matches={visible} />
-                <ul className="qa-list">
+                <ul className="qa-list" style={{ marginTop: 12 }}>
                   {visible.map((m) => {
                     const kind = kindOf(m);
                     return (
-                      <li className="qa-item" key={`${m.offset}-${m.rule.id}`}>
-                        <p style={{ margin: "0 0 8px" }}>
+                      <li
+                        className="qa-item mw-issue-item"
+                        key={`${m.offset}-${m.rule.id}`}
+                        style={{ borderLeftColor: KIND_COLOR[kind] }}
+                      >
+                        <p style={{ margin: "0 0 8px", fontSize: 14.5 }}>
                           <span className="chip" style={{ borderColor: KIND_COLOR[kind], color: KIND_COLOR[kind], marginRight: 8 }}>{kind}</span>
                           <b>{check.text.slice(m.offset, m.offset + m.length) || "·"}</b>{" "}
                           <span className="muted">— {m.message}</span>
@@ -768,8 +1026,6 @@ export default function MyWritingPage() {
               </>
             )}
           </section>
-
-          <p className="notice" role="status" aria-live="polite">{notice}</p>
         </div>
 
         <div className="mw-side">
@@ -777,21 +1033,27 @@ export default function MyWritingPage() {
         </div>
 
         <div className="mw-saved">
-          <section className="block" aria-labelledby="mw-list-h" style={{ marginTop: 16 }}>
-            <h2 id="mw-list-h">Saved ({entries.length})</h2>
+          <section className="block" aria-labelledby="mw-list-h" style={{ marginTop: 4 }}>
+            <h2 id="mw-list-h" style={{ fontSize: 19, marginBottom: 12 }}>Saved pieces ({entries.length})</h2>
             {entries.length === 0 ? (
-              <p className="empty">Nothing saved yet.</p>
+              <p className="empty">Nothing saved yet. Your completed pieces will appear here.</p>
             ) : (
               <div className="passage-list">
                 {entries.map((e) => (
-                  <article className="passage" key={e.id}>
-                    <h3>{e.title}</h3>
-                    <p className="muted">
-                      {new Date(e.createdAt).toLocaleString()} · {wordCount(e.text)} {wordCount(e.text) === 1 ? "word" : "words"}
-                      {e.updatedAt !== e.createdAt && " · edited"}
-                    </p>
-                    {e.text && <p className="passage-text" style={{ whiteSpace: "pre-wrap" }}>{e.text}</p>}
-                    <div className="actions">
+                  <article className="passage mw-saved-card" key={e.id}>
+                    <div className="mw-saved-head">
+                      <h3>{e.title}</h3>
+                      <span className="muted" style={{ fontSize: 13 }}>
+                        {new Date(e.createdAt).toLocaleDateString()} · {wordCount(e.text)} {wordCount(e.text) === 1 ? "word" : "words"}
+                        {e.updatedAt !== e.createdAt && " · edited"}
+                      </span>
+                    </div>
+                    {e.text && (
+                      <p className="passage-text mw-saved-excerpt" style={{ whiteSpace: "pre-wrap" }}>
+                        {e.text}
+                      </p>
+                    )}
+                    <div className="actions" style={{ margin: 0 }}>
                       <button type="button" className="btn small" onClick={() => edit(e)}>Edit</button>
                       <button type="button" className="btn small danger" onClick={() => remove(e)}>Delete</button>
                     </div>
