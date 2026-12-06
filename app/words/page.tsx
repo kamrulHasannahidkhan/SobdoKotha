@@ -14,45 +14,118 @@ type Sort = "newest" | "az" | "weakest";
 const PAGE = 50;
 
 const WORDS_CSS = `
-.wd-header {
+.wd-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 22px 26px;
+  margin-bottom: 18px;
+  color: #fff;
+  background: linear-gradient(125deg, #4f46e5 0%, #7c3aed 55%, #db2777 100%);
+  box-shadow: 0 12px 28px -10px rgba(79, 70, 229, 0.45);
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 16px;
 }
-.wd-header h1 { margin: 0; }
+.wd-hero h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.wd-hero-sub {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.88);
+}
+.wd-hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wd-stat-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(6px);
+  color: #fff;
+}
 
 .wd-decktabs {
-  gap: 6px;
-  margin-bottom: 20px;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.wd-decktabs .decktab {
+  border-radius: 10px;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+.wd-decktabs .decktab:hover {
+  transform: translateY(-1px);
+}
+.wd-decktabs .decktab[aria-selected="true"] {
+  border-color: #6366f1;
+  box-shadow: 0 4px 14px -4px rgba(99, 102, 241, 0.4);
 }
 .wd-decktabs .decktab .count {
-  margin-left: 6px;
-  padding: 1px 7px;
+  margin-left: 7px;
+  padding: 2px 8px;
   border-radius: 999px;
-  font-size: 12px;
-  background: rgba(127, 127, 127, 0.12);
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(99, 102, 241, 0.14);
+  color: #4f46e5;
+}
+.wd-decktabs .decktab[aria-selected="true"] .count {
+  background: #4f46e5;
+  color: #fff;
 }
 
 .wd-add-panel {
-  padding: 20px 22px;
-  margin-bottom: 16px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(99, 102, 241, 0.22);
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.04) 0%, transparent 100%);
 }
 .wd-add-panel h2 {
   margin: 0 0 14px;
   font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wd-add-panel h2::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #6366f1, #ec4899);
 }
 .wd-add-panel details.bulk {
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid var(--rule);
+  border-top: 1px dashed var(--rule);
 }
 .wd-add-panel details.bulk summary {
   cursor: pointer;
   font-weight: 600;
   font-size: 14px;
+  color: #6366f1;
+}
+
+.wd-notice-banner {
+  padding: 10px 16px;
+  border-radius: 10px;
+  margin: 0 0 16px;
+  font-size: 14px;
+  font-weight: 500;
+  border-left: 4px solid #6366f1;
+  background: rgba(99, 102, 241, 0.09);
 }
 
 .wd-list-head {
@@ -67,62 +140,113 @@ const WORDS_CSS = `
 
 .wd-toolbar {
   display: grid;
-  grid-template-columns: minmax(180px, 1.6fr) repeat(3, minmax(125px, 1fr));
+  grid-template-columns: minmax(190px, 1.6fr) repeat(3, minmax(130px, 1fr));
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  background: rgba(127, 127, 127, 0.03);
   align-items: end;
 }
 .wd-toolbar .field { margin: 0; }
+.wd-toolbar input,
+.wd-toolbar select {
+  border-radius: 8px;
+}
 
 .wd-wordlist {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   padding: 0;
   list-style: none;
 }
 .wd-wordlist > li {
-  padding: 14px 18px;
-  border-radius: 10px;
+  padding: 16px 20px;
+  border-radius: 14px;
   border: 1px solid var(--rule);
   background: var(--panel, transparent);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
+.wd-wordlist > li:hover {
+  transform: translateY(-2px);
+  border-color: rgba(99, 102, 241, 0.45);
+  box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.25);
+}
+.wd-wordlist > li.is-starred {
+  border-left: 4px solid #f59e0b;
+}
+
 .wd-word-top {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 8px 14px;
+  gap: 10px 14px;
 }
 .wd-word-main {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
 }
-.wd-word-bn {
-  font-size: 1.05rem;
+.wd-word-main .w-en {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.wd-word-main .pos {
+  font-size: 12px;
   font-weight: 600;
-  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.1);
+  color: #7c3aed;
+}
+.wd-word-bn {
+  font-size: 1.12rem;
+  font-weight: 600;
+  margin-top: 5px;
+  color: #4f46e5;
 }
 .wd-word-meta {
-  margin-top: 8px;
-  padding-top: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
   border-top: 1px solid var(--rule);
   font-size: 13.5px;
 }
-.wd-word-meta .ex { margin: 0 0 6px; line-height: 1.45; }
-.wd-word-meta .chips { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wd-word-meta .ex {
+  margin: 0 0 8px;
+  line-height: 1.5;
+  font-style: italic;
+}
+.wd-word-meta .chips {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.wd-word-meta .chip {
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
 .wd-word-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 10px;
+}
+.wd-star-btn[aria-pressed="true"] {
+  color: #d97706;
+  background: rgba(245, 158, 11, 0.12);
 }
 
 .wd-data-panel {
-  margin-top: 28px;
-  padding: 20px 22px;
+  margin-top: 30px;
+  padding: 22px 24px;
+  border-radius: 14px;
 }
 .wd-data-panel h2 { margin: 0 0 6px; font-size: 18px; }
 .wd-data-actions {
@@ -134,7 +258,7 @@ const WORDS_CSS = `
 .wd-danger-zone {
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid var(--rule);
+  border-top: 1px dashed rgba(239, 68, 68, 0.35);
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -142,13 +266,15 @@ const WORDS_CSS = `
 
 .wd-dialog {
   border: 1px solid var(--rule);
-  border-radius: 12px;
-  padding: 22px 24px;
+  border-radius: 16px;
+  padding: 24px 26px;
   max-width: 540px;
   width: calc(100% - 32px);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.35);
 }
 .wd-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
 }
 .wd-dialog h2 { margin: 0 0 14px; font-size: 19px; }
 
@@ -157,6 +283,7 @@ const WORDS_CSS = `
 }
 @media (max-width: 520px) {
   .wd-toolbar { grid-template-columns: 1fr; }
+  .wd-hero { padding: 18px 20px; }
 }
 `;
 
@@ -265,6 +392,16 @@ export default function WordsPage() {
     for (const w of words) c[deckOf(w)] = (c[deckOf(w)] ?? 0) + 1;
     return c;
   }, [words]);
+  const deckStats = useMemo(() => {
+    const now = Date.now();
+    let due = 0, starred = 0, mastered = 0;
+    for (const w of deckWords) {
+      if (isDue(w, now)) due++;
+      if (w.starred) starred++;
+      if (isMastered(w)) mastered++;
+    }
+    return { due, starred, mastered };
+  }, [deckWords]);
   const allTags = useMemo(() => Array.from(new Set(deckWords.flatMap((w) => w.tags))).sort(), [deckWords]);
 
   const shown = useMemo(() => {
@@ -348,11 +485,18 @@ export default function WordsPage() {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: WORDS_CSS }} />
-      <header className="wd-header">
-        <h1>Words</h1>
-        <p className="lede" style={{ margin: 0 }}>
-          {deckWords.length} {deckWords.length === 1 ? "word" : "words"} in <b>{deckInfo.label}</b>
-        </p>
+      <header className="wd-hero">
+        <div>
+          <h1>Vocabulary Notebook</h1>
+          <p className="wd-hero-sub">
+            {deckWords.length} {deckWords.length === 1 ? "word" : "words"} in <strong>{deckInfo.label}</strong>
+          </p>
+        </div>
+        <div className="wd-hero-stats" aria-label="List summary">
+          <span className="wd-stat-pill">{deckStats.due} due</span>
+          <span className="wd-stat-pill">★ {deckStats.starred} starred</span>
+          <span className="wd-stat-pill">✓ {deckStats.mastered} mastered</span>
+        </div>
       </header>
 
       <div className="decktabs wd-decktabs" role="tablist" aria-label="Word lists">
@@ -378,7 +522,7 @@ export default function WordsPage() {
           <h2 id="add-h">Add a word to {deckInfo.label}</h2>
           <WordForm submitLabel="Add word" onSubmit={onAdd} />
           <details className="bulk">
-            <summary>Paste many words at once</summary>
+            <summary>+ Paste many words at once</summary>
             <p className="muted" style={{ fontSize: 13.5, margin: "8px 0" }}>
               One pair per line: <code>brave - সাহসী</code>. You can also separate with a tab or <code>=</code>.
             </p>
@@ -389,7 +533,7 @@ export default function WordsPage() {
           </details>
         </section>
 
-        {notice && <p className="notice" role="status" aria-live="polite">{notice}</p>}
+        {notice && <p className="notice wd-notice-banner" role="status" aria-live="polite">{notice}</p>}
 
         <section aria-labelledby="list-h">
           <div className="wd-list-head">
@@ -402,7 +546,7 @@ export default function WordsPage() {
           <div className="toolbar wd-toolbar">
             <div className="field grow">
               <label htmlFor="q">Search</label>
-              <input id="q" type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }} placeholder="English or Bangla" />
+              <input id="q" type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }} placeholder="English, Bangla, or example…" />
             </div>
             <div className="field">
               <label htmlFor="f">Show</label>
@@ -452,7 +596,7 @@ export default function WordsPage() {
           ) : (
             <ul className="wordlist wd-wordlist">
               {shown.slice(0, limit).map((w) => (
-                <li key={w.id}>
+                <li key={w.id} className={w.starred ? "is-starred" : ""}>
                   <div className="wd-word-top">
                     <div>
                       <div className="w-main wd-word-main">
@@ -462,8 +606,13 @@ export default function WordsPage() {
                       </div>
                       <div className="w-bn wd-word-bn" lang="bn">{w.bangla}</div>
                     </div>
-                    <div className="w-actions wd-word-actions" style={{ marginTop: 0 }}>
-                      <button className="btn small ghost" onClick={() => toggleStar(w.id)} aria-pressed={w.starred} aria-label={w.starred ? `Unstar ${w.english}` : `Star ${w.english}`}>
+                    <div className="w-actions wd-word-actions">
+                      <button
+                        className="btn small ghost wd-star-btn"
+                        onClick={() => toggleStar(w.id)}
+                        aria-pressed={w.starred}
+                        aria-label={w.starred ? `Unstar ${w.english}` : `Star ${w.english}`}
+                      >
                         {w.starred ? "★ Starred" : "☆ Star"}
                       </button>
                       <button className="btn small" onClick={() => setEditing(w)} aria-label={`Edit ${w.english}`}>Edit</button>
@@ -479,7 +628,7 @@ export default function WordsPage() {
 
                   {(w.example || w.tags.length > 0 || w.synonyms.length > 0 || w.antonyms.length > 0 || w.note || w.box > 0) && (
                     <div className="w-meta wd-word-meta">
-                      {w.example && <p className="muted ex">{w.example}</p>}
+                      {w.example && <p className="muted ex">“{w.example}”</p>}
                       <p className="chips">
                         <span className="pips" role="img" aria-label={`Level ${w.box} of ${MAX_BOX}`}>
                           {Array.from({ length: MAX_BOX }, (_, i) => <i key={i} className={i < w.box ? "on" : ""} />)}
@@ -515,7 +664,7 @@ export default function WordsPage() {
           <div className="wd-data-actions">
             <button className="btn small" onClick={() => download(`shobdo-khata-${stamp}.json`, JSON.stringify({ words }, null, 2), "application/json")}>Export backup (all lists, JSON)</button>
             <button className="btn small" onClick={() => download(`shobdo-khata-${deck}-${stamp}.csv`, toCSV(deckWords), "text/csv;charset=utf-8")}>Export CSV ({deckInfo.label})</button>
-            <button className="btn small" onClick={() => fileRef.current?.click()}>Import file into {deckInfo.label}</button>
+            <button className="btn small primary" onClick={() => fileRef.current?.click()}>Import file into {deckInfo.label}</button>
             <input ref={fileRef} type="file" accept=".csv,.json,text/csv,application/json" hidden onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
             {builtinCount > 0 && (
               <button className="btn small" onClick={() => setNotice(`Restored ${restoreDeck(deck)} missing words.`)}>Restore {deckInfo.label} list</button>
