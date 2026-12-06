@@ -31,12 +31,140 @@ const GAME_POINTS_BASE = 10;
 const GAME_POINTS_PER_STREAK = 2;
 const pointsFor = (streakBefore: number) => GAME_POINTS_BASE + Math.min(streakBefore, GAME_STREAK_CAP) * GAME_POINTS_PER_STREAK;
 
+const PRACTICE_CSS = `
+.pr-header { margin-bottom: 20px; }
+.pr-header h1 { margin-bottom: 6px; }
+.pr-header .lede { margin: 0; max-width: 60ch; }
+
+/* Setup container */
+.pr-setup-card {
+  padding: 22px 24px;
+  max-width: 780px;
+}
+.pr-setup-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.pr-setup-stack .seg { margin: 0; }
+.pr-setup-stack .seg legend {
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.72;
+  margin-bottom: 8px;
+}
+.pr-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.pr-section-divider {
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+
+/* Compact A-Z grid */
+.pr-alpha-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pr-alpha-grid label {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px !important;
+  justify-content: center;
+  font-size: 13px !important;
+  font-weight: 600;
+}
+
+/* Range & count rows */
+.pr-range-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgba(127, 127, 127, 0.04);
+  border: 1px solid var(--rule);
+}
+.pr-range-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pr-range-row label {
+  margin: 0 !important;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+/* Launch footer */
+.pr-launch-bar {
+  margin-top: 20px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: rgba(127, 127, 127, 0.05);
+  border: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.pr-launch-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  flex: 1 1 260px;
+}
+
+/* Active session refinements */
+.pr-session-wrap { max-width: 680px; }
+.pr-session-wrap .session-head { margin-bottom: 10px; }
+.pr-session-wrap .meter.thin { margin-bottom: 18px; }
+.pr-session-wrap .card {
+  padding: 28px 24px;
+  border-radius: 12px;
+}
+.pr-session-wrap .card.compact { padding: 22px 24px; }
+.pr-session-wrap .options {
+  gap: 10px;
+  margin-top: 14px;
+}
+.pr-session-wrap .opt {
+  padding: 12px 14px;
+  border-radius: 8px;
+  transition: transform 0.08s ease;
+}
+.pr-session-wrap .typebox { margin-top: 16px; }
+.pr-session-wrap .actions { margin-top: 18px; }
+
+/* Summary screen */
+.pr-summary-card {
+  max-width: 680px;
+  padding: 24px;
+}
+.pr-summary-card .missed li {
+  padding: 10px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+`;
+
 /**
- * All non-empty example sentences a word has, in order (simple, compound,
- * complex). Some saved words have all 3 sentences bundled into the single
- * `example` field (example2/example3 left empty) — when that's the only
- * field set, split it on sentence boundaries so each sentence is still
- * usable on its own.
+- All non-empty example sentences a word has, in order (simple, compound,
+- complex). Some saved words have all 3 sentences bundled into the single
+- `example` field (example2/example3 left empty) — when that's the only
+- field set, split it on sentence boundaries so each sentence is still
+- usable on its own.
  */
 function examplesOf(w: Word): string[] {
   const raw = [w.example, w.example2, w.example3].filter((s): s is string => !!s && s.trim().length > 0);
@@ -550,34 +678,34 @@ function Session({ initial, mode, onExit, onAgain }: { initial: Item[]; mode: Mo
     const isNewBest = isGame && log.length > 0 && points >= previousBest;
 
     return (
-      <>
-        <h1>{isGame ? "Test complete" : "Session complete"}</h1>
+      <div className="panel pr-summary-card">
+        <h1 style={{ marginTop: 0 }}>{isGame ? "Test complete" : "Session complete"}</h1>
         <p className="lede">
           {log.length === 0
             ? "No answers this time."
             : isGame
-              ? <>{right} of {log.length} correct ({Math.round((right / log.length) * 100)}%) — {points} points{isNewBest && <span className="chip"> New best</span>}</>
+              ? <>{right} of {log.length} correct ({Math.round((right / log.length) * 100)}%) — <b>{points} points</b>{isNewBest && <span className="chip good" style={{ marginLeft: 8 }}>New best</span>}</>
               : `${right} of ${log.length} right on the first try (${Math.round((right / log.length) * 100)}%).`}
         </p>
         {missed.length > 0 && (
           <section className="block">
-            <h2>To look at again</h2>
+            <h2>To look at again ({missed.length})</h2>
             <ul className="missed">
               {missed.map((w) => (
                 <li key={w.id}>
-                  <span>{w.english}</span>
+                  <b>{w.english}</b>
                   <span lang="bn">{w.bangla}</span>
                 </li>
               ))}
             </ul>
           </section>
         )}
-        <div className="actions">
+        <div className="actions" style={{ marginTop: 20 }}>
           <button className="btn primary" onClick={onAgain}>{isGame ? "Play again" : "Practice again"}</button>
           <button className="btn" onClick={onExit}>Change settings</button>
           <Link href="/" className="btn">Back to today</Link>
         </div>
-      </>
+      </div>
     );
   }
 
@@ -587,22 +715,22 @@ function Session({ initial, mode, onExit, onAgain }: { initial: Item[]; mode: Mo
 
   const Card = mode === "flash" ? Flash : mode === "choice" ? Choice : mode === "cloze" ? Cloze : mode === "synant" ? SynAnt : Type;
   return (
-    <>
+    <div className="pr-session-wrap">
       <div className="session-head">
         <button className="btn small ghost" onClick={onExit}>End session</button>
-        <span className="muted">{idx + 1} of {queue.length}</span>
+        <span className="muted" style={{ fontWeight: 500 }}>{idx + 1} of {queue.length}</span>
         {pctSoFar !== null && (
           <span className={`chip ${pctSoFar >= 70 ? "good" : pctSoFar >= 40 ? "" : "bad"}`}>
             {pctSoFar}% right ({rightSoFar}/{answered})
           </span>
         )}
         {isGame && <span className="chip">{points} pts</span>}
-        {isGame && streak > 1 && <span className="chip">Streak {streak}</span>}
-        {item.tries > 0 && <span className="chip">second look</span>}
+        {isGame && streak > 1 && <span className="chip good">Streak {streak}</span>}
+        {item.tries > 0 && <span className="chip">Second look</span>}
       </div>
       <div className="meter thin" aria-hidden="true"><i style={{ width: `${(idx / queue.length) * 100}%` }} /></div>
       <Card key={`${idx}-${item.id}`} word={word} dir={item.dir} onDone={onDone} />
-    </>
+    </div>
   );
 }
 
@@ -680,7 +808,12 @@ export default function PracticePage() {
   }
 
   if (items) {
-    return <Session key={run} initial={items} mode={mode} onExit={() => setItems(null)} onAgain={start} />;
+    return (
+      <>
+        <style dangerouslySetInnerHTML={{ __html: PRACTICE_CSS }} />
+        <Session key={run} initial={items} mode={mode} onExit={() => setItems(null)} onAgain={start} />
+      </>
+    );
   }
 
   const letterNote = activeLetters.length > 0 ? ` · starting with ${activeLetters.join(", ")}` : "";
@@ -691,128 +824,120 @@ export default function PracticePage() {
         : `${rangeInfo.filter((g) => g.picked > 0).map((g) => `${g.label}: ${g.picked}`).join(" · ")} — ${planned} ${planned === 1 ? "word" : "words"}${order === "serial" ? ", in list order" : ", shuffled together"}${letterNote}.`
       : available === 0
         ? source === "due" && !tag && activeLetters.length === 0
-          ? "Nothing is due right now. Pick “All words” to practice anyway."
+          ? "Nothing is due right now. Pick “All” to practice anyway."
           : "No words match these choices."
         : `${planned} ${planned === 1 ? "word" : "words"} in this session${order === "serial" ? ", in list order" : ""}${letterNote}.`;
 
   return (
     <>
-      <h1>Practice</h1>
-      <p className="lede">Choose how you want to practice, then start.</p>
+      <style dangerouslySetInnerHTML={{ __html: PRACTICE_CSS }} />
+      <header className="pr-header">
+        <h1>Practice</h1>
+        <p className="lede">Choose how you want to practice, then start.</p>
+      </header>
 
-      <div className="setup">
-        <fieldset className="seg">
-          <legend>Word lists (tick one or more)</legend>
-          <div>
-            {DECKS.map((d) => {
-              const n = words.filter((w) => deckOf(w) === d.id).length;
-              return (
-                <label key={d.id} className={n === 0 ? "off" : ""}>
-                  <input type="checkbox" checked={chosen.includes(d.id)} disabled={n === 0} onChange={() => toggleDeck(d.id)} />
-                  <span>{d.label} ({n})</span>
-                </label>
-              );
-            })}
-          </div>
-        </fieldset>
-        <fieldset className="seg">
-          <legend>Starting letter (tick any, or leave empty for all)</legend>
-          <div>
-            {ALPHABET.map((l) => {
-              const n = letterCounts[l] ?? 0;
-              return (
-                <label key={l} className={n === 0 ? "off" : ""} title={`${n} ${n === 1 ? "word" : "words"}`}>
-                  <input type="checkbox" checked={letters.includes(l)} disabled={n === 0} onChange={() => toggleLetter(l)} />
-                  <span>{l}</span>
-                </label>
-              );
-            })}
-            {letters.length > 0 && (
-              <button type="button" className="btn small ghost" onClick={() => setLetters([])}>Clear letters</button>
-            )}
-          </div>
-        </fieldset>
-        <Segmented<Mode>
-          legend="Style"
-          value={mode}
-          onChange={setMode}
-          options={[
-            { value: "flash", label: "Flashcards" },
-            { value: "choice", label: "Multiple choice", disabled: !choiceOk },
-            { value: "type", label: "Type the answer" },
-            { value: "cloze", label: "Fill in the blank" },
-            { value: "synant", label: "Synonyms & Antonyms" },
-            { value: "game", label: "Game (score points)" },
-          ]}
-        />
-        <Segmented<DirSetting>
-          legend="Direction"
-          value={dir}
-          onChange={setDir}
-          options={[
-            { value: "en-bn", label: "English to Bangla" },
-            { value: "bn-en", label: "Bangla to English" },
-            { value: "mixed", label: "Mixed" },
-          ]}
-        />
-        <Segmented<Source>
-          legend="Words"
-          value={source}
-          onChange={(v) => { touchedSource.current = true; setSource(v); }}
-          options={[
-            { value: "due", label: `Due (${pool(deckWords, "due", tag, letterFilter).length})` },
-            { value: "all", label: "All" },
-            { value: "new", label: "New" },
-            { value: "weak", label: "Needs work" },
-            { value: "starred", label: "Starred" },
-            { value: "range", label: "Range" },
-          ]}
-        />
-        {source === "range" ? (
-          <>
-            {groups.map((g) => {
-              const info = rangeInfo.find((x) => x.id === g.id);
-              const r = rangeOf(g.id);
-              return (
-                <div className="field" key={g.id}>
-                  <label htmlFor={`range-from-${g.id}`}>{g.label}: word range (in list order)</label>
-                  <div className="rangepick">
-                    <input
-                      id={`range-from-${g.id}`}
-                      type="number"
-                      min={1}
-                      max={info?.total || 1}
-                      value={r.from}
-                      onChange={(e) => setRangeOf(g.id, { from: parseInt(e.target.value, 10) || 1 })}
-                    />
-                    <span>to</span>
-                    <input
-                      id={`range-to-${g.id}`}
-                      type="number"
-                      min={1}
-                      max={info?.total || 1}
-                      value={r.to}
-                      aria-label={`${g.label}: last word`}
-                      onChange={(e) => setRangeOf(g.id, { to: parseInt(e.target.value, 10) || 1 })}
-                    />
-                    <span className="muted">of {info?.total ?? 0}</span>
-                  </div>
-                </div>
-              );
-            })}
-            <Segmented<Order>
-              legend="Order"
-              value={order}
-              onChange={setOrder}
+      <div className="panel pr-setup-card">
+        <div className="setup pr-setup-stack">
+          <fieldset className="seg">
+            <legend>Word lists (tick one or more)</legend>
+            <div>
+              {DECKS.map((d) => {
+                const n = words.filter((w) => deckOf(w) === d.id).length;
+                return (
+                  <label key={d.id} className={n === 0 ? "off" : ""}>
+                    <input type="checkbox" checked={chosen.includes(d.id)} disabled={n === 0} onChange={() => toggleDeck(d.id)} />
+                    <span>{d.label} ({n})</span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <fieldset className="seg pr-section-divider">
+            <legend>Starting letter (optional)</legend>
+            <div className="pr-alpha-grid">
+              {ALPHABET.map((l) => {
+                const n = letterCounts[l] ?? 0;
+                return (
+                  <label key={l} className={n === 0 ? "off" : ""} title={`${n} ${n === 1 ? "word" : "words"}`}>
+                    <input type="checkbox" checked={letters.includes(l)} disabled={n === 0} onChange={() => toggleLetter(l)} />
+                    <span>{l}</span>
+                  </label>
+                );
+              })}
+              {letters.length > 0 && (
+                <button type="button" className="btn small ghost" onClick={() => setLetters([])}>Clear</button>
+              )}
+            </div>
+          </fieldset>
+
+          <div className="pr-section-divider">
+            <Segmented<Mode>
+              legend="Style"
+              value={mode}
+              onChange={setMode}
               options={[
-                { value: "shuffled", label: "Shuffled" },
-                { value: "serial", label: "Serial (list order)" },
+                { value: "flash", label: "Flashcards" },
+                { value: "choice", label: "Multiple choice", disabled: !choiceOk },
+                { value: "type", label: "Type the answer" },
+                { value: "cloze", label: "Fill in the blank" },
+                { value: "synant", label: "Synonyms & Antonyms" },
+                { value: "game", label: "Game (score points)" },
               ]}
             />
-          </>
-        ) : (
-          <>
-            <div className="field">
+          </div>
+
+          <div className="pr-section-divider">
+            <Segmented<Source>
+              legend="Words"
+              value={source}
+              onChange={(v) => { touchedSource.current = true; setSource(v); }}
+              options={[
+                { value: "due", label: `Due (${pool(deckWords, "due", tag, letterFilter).length})` },
+                { value: "all", label: "All" },
+                { value: "new", label: "New" },
+                { value: "weak", label: "Needs work" },
+                { value: "starred", label: "Starred" },
+                { value: "range", label: "Range" },
+              ]}
+            />
+          </div>
+
+          {source === "range" ? (
+            <div className="pr-range-list">
+              {groups.map((g) => {
+                const info = rangeInfo.find((x) => x.id === g.id);
+                const r = rangeOf(g.id);
+                return (
+                  <div className="pr-range-row" key={g.id}>
+                    <label htmlFor={`range-from-${g.id}`}>{g.label}</label>
+                    <div className="rangepick">
+                      <input
+                        id={`range-from-${g.id}`}
+                        type="number"
+                        min={1}
+                        max={info?.total || 1}
+                        value={r.from}
+                        onChange={(e) => setRangeOf(g.id, { from: parseInt(e.target.value, 10) || 1 })}
+                      />
+                      <span>to</span>
+                      <input
+                        id={`range-to-${g.id}`}
+                        type="number"
+                        min={1}
+                        max={info?.total || 1}
+                        value={r.to}
+                        aria-label={`${g.label}: last word`}
+                        onChange={(e) => setRangeOf(g.id, { to: parseInt(e.target.value, 10) || 1 })}
+                      />
+                      <span className="muted" style={{ fontSize: 13 }}>of {info?.total ?? 0}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="field" style={{ margin: 0 }}>
               <label htmlFor="count">How many words</label>
               <div className="rangepick">
                 <input
@@ -832,6 +957,19 @@ export default function PracticePage() {
                 </button>
               </div>
             </div>
+          )}
+
+          <div className="pr-two-col">
+            <Segmented<DirSetting>
+              legend="Direction"
+              value={dir}
+              onChange={setDir}
+              options={[
+                { value: "en-bn", label: "English to Bangla" },
+                { value: "bn-en", label: "Bangla to English" },
+                { value: "mixed", label: "Mixed" },
+              ]}
+            />
             <Segmented<Order>
               legend="Order"
               value={order}
@@ -841,36 +979,25 @@ export default function PracticePage() {
                 { value: "serial", label: "Serial (list order)" },
               ]}
             />
-          </>
-        )}
-        {tags.length > 0 && (
-          <div className="field">
-            <label htmlFor="tag">Only words tagged</label>
-            <select id="tag" value={tag} onChange={(e) => setTag(e.target.value)}>
-              <option value="">Any tag</option>
-              {tags.map((t) => <option key={t} value={t}>{t}</option>)}
-            </select>
           </div>
-        )}
-      </div>
 
-      {(mode === "type" || mode === "game") && dir !== "bn-en" && (
-        <p className="muted">Typing Bangla answers works best with a Bangla keyboard such as Avro or Bijoy.</p>
-      )}
-      {mode === "game" && (
-        <p className="muted">Type the answer for each word. Correct answers score points, and a streak of correct answers earns a bonus.</p>
-      )}
-      {mode === "cloze" && (
-        <p className="muted">You'll see every saved example sentence for the word, each with the word blanked out — pick the right word once from 4 options to fill them all. Direction doesn't apply here; only words with at least one usable example sentence are included.</p>
-      )}
-      {mode === "synant" && (
-        <p className="muted">You'll be asked to type a synonym or an antonym for each word. Only words with at least one saved are included.</p>
-      )}
+          {tags.length > 0 && (
+            <div className="field pr-section-divider" style={{ margin: 0, maxWidth: 320 }}>
+              <label htmlFor="pr-tag">Filter by tag</label>
+              <select id="pr-tag" value={tag} onChange={(e) => setTag(e.target.value)}>
+                <option value="">All tags</option>
+                {tags.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+            </div>
+          )}
+        </div>
 
-      <p className="notice" role="status">{note}</p>
-      <div className="actions">
-        <button className="btn primary" onClick={start} disabled={planned === 0}>Start</button>
-        {words.length === 0 && <Link href="/words" className="btn">Add words first</Link>}
+        <div className="pr-launch-bar">
+          <p className="pr-launch-note muted">{note}</p>
+          <button type="button" className="btn primary" disabled={planned === 0} onClick={start}>
+            {mode === "game" ? "Start game" : "Start practice"}
+          </button>
+        </div>
       </div>
     </>
   );
