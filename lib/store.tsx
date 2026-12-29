@@ -1,4 +1,5 @@
 import type { ImportItem, Word, WordInput } from "./types";
+import { applyVocabSavvy } from "./vocab-savvy";
 export function useStore() {
   return {
     ready: true,
